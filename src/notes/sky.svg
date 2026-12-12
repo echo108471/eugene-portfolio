@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="28" viewBox="0 0 48 28" color="rgb(27,28,31)" fill="none">
+  <path id="moon" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"
+    d="M19 4A10.6 10.6 0 1 0 30 19A12.8 12.8 0 0 1 19 4Z"/>
+  <g id="stars" fill="currentColor">
+    <circle cx="5" cy="13" r=".95"/>
+    <circle cx="24" cy="6" r="1.25"/>
+    <circle cx="42" cy="17" r="1"/>
+    <circle cx="35" cy="22" r=".75"/>
+  </g>
+  <g id="meteor" fill="currentColor">
+    <path d="M31 15 40 1 32.5 16Z"/>
+    <circle cx="31.7" cy="15.3" r="1.35"/>
+  </g>
+</svg>

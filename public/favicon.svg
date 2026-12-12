@@ -1,19 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <style>
-    :root {
-      color: #0969da;
-    }
-
+    svg { color: rgb(27, 28, 31); }
     @media (prefers-color-scheme: dark) {
-      :root {
-        color: #58a6ff;
-      }
+      svg { color: rgb(242, 242, 241); }
     }
   </style>
-  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4">
-    <circle cx="6" cy="6" r="2.5" />
-    <circle cx="6" cy="18" r="2.5" />
-    <circle cx="18" cy="9" r="2.5" />
-    <path d="M6 8.5v7M8.3 6.6c6.1 0 7.7 1 7.7 4.3" />
+  <g fill="currentColor">
+    <path d="M14 3A13 13 0 1 0 27 22A15 15 0 0 1 14 3Z"/>
+    <circle cx="19" cy="6" r="1.5"/>
+    <circle cx="28.5" cy="17" r="1.2"/>
+    <path d="M21 14 30 1 23 16Z"/>
+    <circle cx="22" cy="15" r="1.9"/>
   </g>
 </svg>

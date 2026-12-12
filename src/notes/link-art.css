@@ -1,0 +1,32 @@
+/* Both marks share the arrow's footprint. Only the direction of arrival varies. */
+.seasonal-arrow { display: grid; }
+.seasonal-arrow svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  transition: opacity .14s, transform .24s var(--ease);
+}
+.seasonal-arrow.spring { --arrival: scale(.4) rotate(-18deg); }
+.seasonal-arrow.summer { --arrival: translateY(2px) rotate(-32deg); }
+.seasonal-arrow.fall { --arrival: translate(2px, -3px) rotate(28deg); }
+.seasonal-arrow.winter { --arrival: translateY(-4px) rotate(-16deg); }
+.seasonal-arrow svg:last-child {
+  opacity: var(--season-visible, 0);
+  transform: var(--arrival);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A short delay lets the pointer pass across the row without lighting it up. */
+  @media (hover: hover) {
+    .outlink:hover .seasonal-arrow { --season-visible: 1; }
+  }
+  .outlink:focus-visible .seasonal-arrow { --season-visible: 1; }
+  .seasonal-arrow svg:first-child {
+    opacity: calc(1 - var(--season-visible, 0));
+    transform: translate(calc(var(--season-visible, 0) * 2px), calc(var(--season-visible, 0) * -2px));
+    transition-delay: calc(var(--season-visible, 0) * 50ms);
+  }
+  .outlink:is(:hover, :focus-visible) .seasonal-arrow svg:last-child {
+    transform: none;
+    transition: opacity .16s .12s, transform .46s .09s var(--ease);
+  }
+}

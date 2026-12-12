@@ -1,10 +1,10 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import '@/globals.css'
-import App from '@/App'
+import '@fontsource-variable/dm-sans'
+import PersonalPortfolio from '@/components/personal-portfolio'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <PersonalPortfolio />
   </React.StrictMode>
 )

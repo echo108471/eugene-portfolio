@@ -17,6 +17,7 @@
     "og": "node scripts/generate-og.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
     "@headlessui/react": "^2.2.0",
     "@heroicons/react": "^2.2.0",
     "@vercel/analytics": "^2.0.1",

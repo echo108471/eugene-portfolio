@@ -3,44 +3,45 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f6f8fa" />
+    <meta name="theme-color" content="rgb(251, 251, 250)" />
+    <style>
+      :where(html) { background-color: rgb(251 251 250); }
+      :where(html.dark) { background-color: rgb(21 21 23); }
+    </style>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-    <link rel="canonical" href="https://eacho.me" />
-    <title>Eugene Cho - Backend & Platform Engineer</title>
-    <meta name="description" content="Backend and platform engineer with applied-AI experience and product ownership across air-gapped deployments, multi-agent services, healthcare systems, and course tooling used by 60K+ people." />
+    <link rel="canonical" href="https://eacholabs.com/" />
+    <title>Eugene Cho — Software Engineer</title>
+    <meta name="description" content="Eugene Cho is a software engineer at Sealing Technologies. Read about his work and try small demos of Sumi, Evolution Atlas, and Cattlelog." />
     <meta name="keywords" content="Eugene Cho, Software Engineer, Backend Engineer, Platform Engineer, Applied AI, UC Davis, Sealing Technologies, Persist AI, Kaiser Permanente, AggieWorks, React, FastAPI, TypeScript, Python, Go" />
     <meta name="author" content="Eugene Cho" />
     <meta name="robots" content="index, follow" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:url" content="https://eacho.me" />
-    <meta property="og:title" content="Eugene Cho - Backend & Platform Engineer" />
-    <meta property="og:description" content="Backend and platform engineer building applied-AI systems and products people rely on." />
+    <meta property="og:url" content="https://eacholabs.com/" />
+    <meta property="og:title" content="Eugene Cho — Software Engineer" />
+    <meta property="og:description" content="Notes and interactive demos from Eugene Cho, a software engineer at Sealing Technologies." />
     <meta property="og:site_name" content="Eugene Cho Portfolio" />
-    <meta property="og:image" content="https://eacho.me/og.png" />
-    <meta property="og:image:secure_url" content="https://eacho.me/og.png" />
+    <meta property="og:image" content="https://eacholabs.com/og.png" />
+    <meta property="og:image:secure_url" content="https://eacholabs.com/og.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A git diff introducing Eugene Cho as a backend and platform engineer focused on applied AI and product ownership." />
+    <meta property="og:image:alt" content="Eugene Cho, software engineer, beside a crescent moon and a shooting star." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Eugene Cho - Backend & Platform Engineer" />
-    <meta name="twitter:description" content="Backend and platform engineer building applied-AI systems and products people rely on." />
-    <meta name="twitter:image" content="https://eacho.me/og.png" />
-    <meta name="twitter:image:alt" content="A git diff introducing Eugene Cho as a backend and platform engineer focused on applied AI and product ownership." />
+    <meta name="twitter:title" content="Eugene Cho — Software Engineer" />
+    <meta name="twitter:description" content="Notes and interactive demos from Eugene Cho, a software engineer at Sealing Technologies." />
+    <meta name="twitter:image" content="https://eacholabs.com/og.png" />
+    <meta name="twitter:image:alt" content="Eugene Cho, software engineer, beside a crescent moon and a shooting star." />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Eugene Cho",
-        "jobTitle": "Backend and Platform Engineer",
+        "jobTitle": "Software Engineer",
         "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of California, Davis" },
         "knowsAbout": ["Backend Engineering", "Platform Engineering", "Applied AI", "Python", "React", "TypeScript", "FastAPI", "Go", "Kafka"],
-        "url": "https://eacho.me",
-        "image": "https://eacho.me/og.png",
+        "url": "https://eacholabs.com/",
+        "image": "https://eacholabs.com/og.png",
         "email": "mailto:eugene.a.cho@gmail.com",
         "sameAs": [
           "https://github.com/echo108471",
@@ -50,23 +51,16 @@
     </script>
     <script>
       (function() {
+        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         try {
-          document.documentElement.classList.add('disable-transitions');
           var theme = localStorage.getItem('theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (theme === 'dark' || (!theme && prefersDark)) {
-            document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
-          }
-          window.setTimeout(function() {
-            document.documentElement.classList.remove('disable-transitions');
-          }, 0);
+          if (theme === 'dark' || theme === 'light') dark = theme === 'dark';
         } catch (e) {}
+        document.documentElement.classList.toggle('dark', dark);
       })();
     </script>
   </head>
-  <body class="antialiased" suppresshydrationwarning="true">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

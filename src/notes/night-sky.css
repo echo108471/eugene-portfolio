@@ -1,0 +1,139 @@
+/* The resting page is just type and a dotted rule. All the moving marks
+   share the space reserved for links and headings. */
+.notes-site {
+  --starlight: rgb(58 83 118);
+  --sunlight: rgb(203 137 44);
+  --water: rgb(51 119 149);
+}
+.dark .notes-site {
+  --starlight: rgb(203 226 249);
+  --water: rgb(143 213 234);
+}
+.leader, .constellation, .sky-space { pointer-events: none; }
+.leader {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink-faint) 45%, transparent) .5px,
+    transparent .85px) left center / 4px 2px repeat-x;
+}
+.constellation {
+  width: min(88px, 100%);
+  height: 32px;
+  opacity: 0;
+  overflow: visible;
+  color: var(--starlight);
+  fill: currentColor;
+  transition: opacity .16s;
+}
+.leader .constellation {
+  background: linear-gradient(to right, transparent, var(--paper) 11% 89%, transparent);
+}
+.constellation path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: .85;
+  opacity: .52;
+}
+.project-entry:is(:hover,:focus-visible) .constellation { opacity: 1; }
+.note h2 { display: flex; align-items: center; justify-content: space-between; }
+.note .constellation { width: 70px; }
+.sky-space {
+  flex: 1;
+  height: 0;
+  min-width: 0;
+  position: relative;
+  margin-inline: 8px;
+}
+.sky-event {
+  width: min(100%, 208px);
+  overflow: visible;
+  position: absolute;
+  right: 0;
+  top: 0;
+  transform: translateY(-50%);
+  opacity: 0;
+  fill: var(--starlight);
+}
+.falling-star { filter: drop-shadow(0 0 2px var(--starlight)); }
+.sunrise, .reflection {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+}
+.sky-event.daylight { width: min(100%, 128px); }
+.reflection {
+  color: var(--water);
+  stroke-width: 1.2;
+}
+.reflection path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.reflection path:first-child, .reflection .glint { color: var(--sunlight); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .note .constellation { animation: glimpse 2.2s .1s both; }
+  :is(.note, .project-entry:is(:hover,:focus-visible)) .constellation circle {
+    animation: lift .56s var(--ease) backwards;
+  }
+  :is(.note, .project-entry:is(:hover,:focus-visible)) .constellation path {
+    stroke-dasharray: 1;
+    animation: trace .72s .12s ease-out backwards;
+  }
+  .sky-event { animation: glimpse 1.85s .12s both; }
+  .sky-event.daylight { animation-duration: 1.5s; }
+  .sky-space + .sky-mark .sunrise circle { animation: daybreak 1.45s var(--ease) both; }
+  .sky-space + .sky-mark .rays { animation: rays .72s .18s var(--ease) backwards; }
+  .reflection path { animation: shimmer .82s .22s ease-in-out both; }
+  .reflection path:nth-child(2) { animation-delay: .36s; }
+  .reflection path:nth-child(3) { animation-delay: .51s; }
+  .reflection path:nth-child(4) { animation-delay: .68s; }
+  .reflection .glint { animation: glint .48s .39s ease-in-out both; }
+  .reflection .glint:last-child { animation-delay: .8s; }
+  .falling-star { animation: streak .92s .25s ease-in-out both; }
+  .falling-star.second { animation-delay: .62s; }
+  .starlight circle:nth-child(odd) { animation: twinkle 1.3s .28s ease-in-out both; }
+}
+
+@keyframes glimpse {
+  0%, 100% { opacity: 0; }
+  21%, 70% { opacity: 1; }
+}
+@keyframes lift {
+  from { cy: 16px; opacity: .25; }
+}
+@keyframes trace {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes streak {
+  from { transform: translate(172px, 1px); opacity: 0; }
+  32%, 55% { opacity: 1; }
+  to { transform: translate(58px, 66px); opacity: 0; }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: .3; }
+  50% { opacity: 1; }
+}
+@keyframes daybreak {
+  0% { transform: translateY(10px); }
+  0%, 48% { stroke: var(--sunlight); fill: var(--sunlight); fill-opacity: .24; }
+  58% { transform: translateY(0); }
+  100% { stroke: currentColor; fill: var(--sunlight); fill-opacity: 0; }
+}
+@keyframes rays {
+  from { opacity: 0; transform: translateY(3px); }
+}
+@keyframes shimmer {
+  0% { opacity: 0; transform: translateX(6px) scaleX(0); }
+  40% { opacity: .72; transform: none; }
+  100% { opacity: 0; transform: translateX(-7px) scaleX(.15); }
+}
+@keyframes glint {
+  0%, 100% { opacity: 0; transform: scale(.1); }
+  40% { opacity: 1; transform: scale(1); }
+}

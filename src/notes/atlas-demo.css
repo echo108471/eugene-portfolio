@@ -1,0 +1,124 @@
+/* Atlas uses a dark plotting surface in both host themes. */
+.atlas-demo {
+  --atlas-bg: rgb(13 20 20);
+  --atlas-text: rgb(233 238 234);
+  --atlas-muted: rgb(161 178 172);
+  --atlas-teal: rgb(120 204 184);
+  --atlas-orange: rgb(238 140 98);
+  --atlas-edge: rgb(233 238 234 / .14);
+  --atlas-mono: 'SFMono-Regular', Consolas, ui-monospace, monospace;
+  color-scheme: dark;
+  width: 100%;
+  border-radius: 10px;
+  background: radial-gradient(ellipse at 70% 0, rgb(120 204 184 / .08), transparent 65%), var(--atlas-bg);
+  color: var(--atlas-text);
+  padding: 0 clamp(12px, 3.5vw, 18px);
+  font: 13px/1.4 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.dark .atlas-demo { box-shadow: 0 0 0 1px var(--line); }
+.atlas-demo :focus-visible {
+  outline: 2px solid var(--atlas-teal);
+  outline-offset: 2px;
+}
+.atlas-demo header, .atlas-detail > div, .atlas-labels > div, .atlas-pager, .atlas-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.atlas-demo header {
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--atlas-edge);
+  font: 11px/1.4 var(--atlas-mono);
+}
+.atlas-demo header span {
+  color: var(--atlas-teal);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .11em;
+}
+.atlas-chart {
+  display: grid;
+  grid-template-columns: 8em minmax(0, 1fr);
+  gap: 12px;
+  padding: 36px 1px 31px 0;
+  font: 11px/1.4 var(--atlas-mono);
+}
+.atlas-labels > div, .atlas-plot svg { height: 28px; }
+.atlas-labels span, .atlas-axis, .atlas-pager, .atlas-detail { color: var(--atlas-muted); }
+.atlas-plot { position: relative; }
+.atlas-plot svg { display: block; width: 100%; }
+.atlas-ground { stroke: var(--atlas-edge); stroke-dasharray: 2 4; }
+.atlas-band { fill: var(--atlas-teal); fill-opacity: .71; }
+.atlas-retired { fill: var(--atlas-muted); fill-opacity: .58; }
+.atlas-position {
+  position: absolute;
+  inset-block: -4px 0;
+  border-left: 1px solid var(--atlas-orange);
+}
+.atlas-preview { border-left: 1px dashed var(--atlas-muted); }
+.atlas-date {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: var(--atlas-orange);
+  color: var(--atlas-bg);
+  padding: 2px 5px;
+  border-radius: 2px;
+  font-size: 10px;
+  pointer-events: none;
+}
+.atlas-preview + .atlas-date { background: var(--atlas-muted); }
+.atlas-axis {
+  position: absolute;
+  inset: calc(100% + 6px) 0 auto;
+  font-size: 10px;
+}
+/* The native range covers all five tracks. Its visible thumb is the date flag. */
+.atlas-plot input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.atlas-plot input::-webkit-slider-thumb { appearance: none; width: 1px; height: 140px; opacity: 0; }
+.atlas-plot input::-moz-range-thumb { width: 1px; height: 140px; opacity: 0; }
+.atlas-plot input::-moz-range-track { background: transparent; }
+.atlas-pager {
+  border-block: 1px solid var(--atlas-edge);
+  font: 11px/1.4 var(--atlas-mono);
+}
+.atlas-pager button, .atlas-detail a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--atlas-teal);
+  min-height: 40px;
+}
+.atlas-pager button { min-width: 80px; }
+.atlas-pager button:last-child { justify-content: end; }
+.atlas-pager button:disabled { opacity: .42; cursor: default; }
+.atlas-pager button:enabled:hover, .atlas-detail a:hover { color: var(--atlas-text); }
+.atlas-demo :is(a, button) svg { font-size: 14px; }
+.atlas-detail {
+  padding-bottom: 14px;
+  font: 11px/1.45 var(--atlas-mono);
+}
+.atlas-detail strong {
+  display: block;
+  margin-bottom: 3px;
+  font: 500 14px/1.4 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  color: var(--atlas-text);
+}
+.atlas-detail code { display: block; overflow-wrap: anywhere; }
+@media (pointer: coarse) {
+  .atlas-pager button, .atlas-detail a { min-height: 44px; }
+}
