@@ -33,6 +33,10 @@ for (const key of keys) {
   }
   assert.equal(body.match(/<h1[ >]/g)?.length, 1)
   assert.ok(body.includes('>' + pages[key].name + '<'), 'Missing initial HTML for ' + path)
+  if (['sumi', 'evolution-atlas', 'cattlelog'].includes(key)) {
+    assert.ok(body.includes('data-project="' + key + '"><section'), 'Missing demo for ' + path)
+    assert.match(head, /rel="stylesheet" href="\/assets\/[^"]+-demo-[^"]+\.css"/)
+  }
   const title = one(/<title[^>]*>(.*?)<\/title>/g)
   const description = one(/name="description" content="([^"]+)"/g)
   assert.ok(title && description)

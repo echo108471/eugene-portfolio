@@ -1,32 +1,157 @@
-/* The seasonal symbols occupy the same space as the arrow. */
-.seasonal-arrow { display: grid; }
-.seasonal-arrow svg {
-  grid-area: 1 / 1;
-  width: 100%;
-  transition: opacity .14s, transform .24s var(--ease);
+/* Anchor each drawing to the label. */
+#contact {
+  --rose: light-dark(rgb(167 68 89), rgb(252 178 180));
+  --lilac: light-dark(rgb(118 86 178), rgb(202 184 250));
+  --gold: light-dark(rgb(183 108 18), rgb(255 203 121));
 }
-.seasonal-arrow.spring { --arrival: scale(.4) rotate(-18deg); }
-.seasonal-arrow.summer { --arrival: translateY(2px) rotate(-12deg) scaleX(.3); }
-.seasonal-arrow.fall { --arrival: translate(2px, -3px) rotate(28deg); }
-.seasonal-arrow.winter { --arrival: translateY(2px) rotate(-7deg) scale(.8); }
-.seasonal-arrow svg:last-child {
-  opacity: var(--season-visible, 0);
-  transform: var(--arrival);
+.contact-name {
+  position: relative;
+  display: block;
+}
+.contact-name svg {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+  fill: currentColor;
+  opacity: 0;
+  transition: opacity .15s;
+}
+#contact .outlink:focus-visible { color: var(--ink); }
+#contact .outlink:is(:hover, :focus-visible) .contact-name svg {
+  opacity: 1;
+  transition-delay: 55ms;
+}
+
+#contact a[href^="mailto:"] .arrow { transition: opacity .14s; }
+#contact a[href^="mailto:"]:is(:hover, :focus-visible) .arrow {
+  opacity: 0;
+  transition-delay: 55ms;
+}
+.mail-ink {
+  left: 0;
+  top: calc(50% - 11px);
+  width: calc(100% + 21px);
+  color: var(--rose);
+}
+.mail-ink path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.star-branch, .twin-ripples {
+  color: var(--lilac);
+  top: calc(50% + .57em);
+  left: 0;
+  width: 100%;
+}
+.twin-ripples {
+  color: var(--water);
+  top: calc(50% + .34em);
+}
+.twin-ripples :is(.ripple, .water-glint) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: .96;
+  stroke-linecap: round;
+}
+.ripple { opacity: .84; }
+.ripple:last-child { opacity: .66; }
+.drop, .water-glint { opacity: 0; }
+/* Offsetting each dash by its own length keeps the trail behind the light. */
+.firefly {
+  width: 100%;
+  left: 0;
+  bottom: calc(50% + .4em);
+  color: var(--gold);
+}
+.firefly path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: var(--length) 110;
+  stroke-dashoffset: calc(var(--length) - 100);
+}
+.firefly-trail {
+  --length: 27;
+  opacity: 0;
+}
+.firefly-point {
+  --length: .02;
+  stroke-width: 2.7;
+  filter: drop-shadow(0 0 1.35px currentColor);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* A short delay lets the pointer pass across the row without lighting it up. */
-  @media (hover: hover) {
-    .outlink:hover .seasonal-arrow { --season-visible: 1; }
+  #contact .outlink:is(:hover, :focus-visible) {
+    .mail-ink path { animation: draw-stroke .82s .055s cubic-bezier(.32,.02,.35,1) backwards; }
+
+    .draw { animation: draw-stroke .52s .055s var(--ease) backwards; }
+    .star-branch circle {
+      animation: unfold .36s .36s cubic-bezier(.2,.9,.3,1.32) backwards;
+    }
+    .star-branch .fork { animation-delay: .21s; }
+    .star-branch circle, .branch-star {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .star-branch circle:first-of-type { animation-delay: .055s; }
+    .star-branch circle:nth-of-type(2) { animation-delay: .15s; }
+    .branch-star { animation: star-appear .62s .42s backwards; }
+
+    .twin-ripples g { --impact: .35s; }
+    .twin-ripples g + g { --impact: .49s; }
+    .drop { animation: water-drop .34s calc(var(--impact) - .29s) ease-in backwards; }
+    .ripple { animation: spread .62s var(--impact) var(--ease) backwards; }
+    .ripple:last-child { animation-delay: calc(var(--impact) + .09s); }
+    .water-glint {
+      transform-origin: 9px 3.5px;
+      animation: water-flash .5s .45s backwards;
+    }
+
+    .firefly path { animation: firefly-flight .93s .075s cubic-bezier(.34,.07,.36,1) backwards; }
+    .firefly .firefly-trail { animation-name: firefly-flight, firefly-fade; }
   }
-  .outlink:focus-visible .seasonal-arrow { --season-visible: 1; }
-  .seasonal-arrow svg:first-child {
-    opacity: calc(1 - var(--season-visible, 0));
-    transform: translate(calc(var(--season-visible, 0) * 2px), calc(var(--season-visible, 0) * -2px));
-    transition-delay: calc(var(--season-visible, 0) * 50ms);
-  }
-  .outlink:is(:hover, :focus-visible) .seasonal-arrow svg:last-child {
-    transform: none;
-    transition: opacity .16s .12s, transform .46s .09s var(--ease);
-  }
+}
+@keyframes draw-stroke {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+@keyframes unfold {
+  from { transform: scale(.05) rotate(-35deg); opacity: 0; }
+}
+@keyframes star-appear {
+  from { transform: scale(0) rotate(-36deg); }
+  45% { transform: scale(1.25); filter: drop-shadow(0 0 2px currentColor); }
+}
+@keyframes water-drop {
+  from { transform: translateY(-8px) scale(.35); opacity: 0; }
+  35%, 85% { opacity: 1; }
+  to { transform: scaleY(.35); opacity: 0; }
+}
+@keyframes spread {
+  from { transform: scale(.05); opacity: 0; }
+  40% { opacity: 1; }
+}
+@keyframes water-flash {
+  from { transform: scale(.25); }
+  34% { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(.4); }
+}
+@keyframes firefly-flight {
+  from { stroke-dashoffset: var(--length); }
+}
+@keyframes firefly-fade {
+  28%, 56% { opacity: .8; }
+  to { opacity: 0; }
+}
+@media (max-width: 380px) {
+  /* Keep the handwritten @ inside the focus outline when the arrows are hidden. */
+  #contact a[href^="mailto:"] { padding-right: 18px; margin-right: -18px; }
+}
+@media (hover: none) {
+  #contact a[href^="mailto:"]:hover:not(:focus-visible) .arrow { opacity: .68; }
+  #contact .outlink:not(:focus-visible) .contact-name svg { display: none; }
 }

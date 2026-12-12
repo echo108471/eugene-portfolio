@@ -1,155 +1,199 @@
-import { useState } from 'react'
-import { LuArrowLeft, LuArrowRight, LuArrowUpRight } from 'react-icons/lu'
+// Standalone playback of the published Zod history. See scripts/atlas-demo.mjs.
+import { useLayoutEffect, useRef, useState } from 'react'
+import { FaGithub } from 'react-icons/fa6'
+import {
+  LuArrowUpRight, LuChartNoAxesGantt, LuChevronDown, LuChevronLeft, LuChevronRight,
+  LuFolder, LuGitBranch, LuGitCommitHorizontal,
+} from 'react-icons/lu'
+import { AtlasShape } from './atlas-shape'
+import zod from './atlas-zod.json'
+import { initialAtlasSelection, type AtlasSelection } from './project-defaults'
 import './atlas-demo.css'
 
-// A selection of monthly checkpoints and the last commit in Evolution Atlas’s
-// published Zod snapshot (43f729db). Dates are UTC. Paths are examples changed
-// at the linked commit. Counts reflect the whole tree after replay in Git order.
-const directories = ['packages', 'src', 'deno', 'logo', 'static']
-type RecordRow = [date: string, sha: string, files: number[], total: number, summary: string, path: string]
-const records: RecordRow[] = [
-  ['2020-03-07', 'd8832a7d', [0, 0, 0, 0, 0], 19, 'First snapshot of Zod', 'schema.ts'],
-  ['2020-04-02', 'ccfac0c8', [0, 22, 0, 0, 0], 34, '22 files in src', 'src/parser.ts'],
-  ['2020-05-02', '0380528c', [0, 56, 0, 0, 0], 69, '56 files under src', 'src/helpers/partialUtil.ts'],
-  ['2020-09-09', '290a8f0f', [0, 75, 0, 0, 0], 99, 'String type changes', 'src/types/string.ts'],
-  ['2021-03-09', 'd14f0dc7', [0, 86, 87, 0, 0], 200, '87 files in deno, 86 in src', 'src/__tests__/async-parsing.test.ts'],
-  ['2021-04-16', '6cbbaeb6', [0, 53, 54, 0, 0], 136, 'Fewer files in both src and deno', 'README.md'],
-  ['2022-06-08', '4e0ecd21', [0, 67, 66, 0, 14], 185, '14 files in static', 'deno/lib/README.md'],
-  ['2022-11-14', 'b8baa310', [0, 72, 71, 0, 14], 195, 'Error tests change in src and deno', 'src/__tests__/error.test.ts'],
-  ['2023-04-05', 'a263814f', [0, 79, 78, 0, 16], 214, '16 files in static', 'README.md'],
-  ['2023-10-03', '2ba00fe2', [0, 80, 78, 0, 16], 222, 'String tests change in src and deno', 'deno/lib/__tests__/string.test.ts'],
-  ['2024-06-07', '677422ee', [0, 84, 82, 0, 16], 232, 'Two README files change together', 'deno/lib/README.md'],
-  ['2025-01-24', 'd724620c', [0, 86, 84, 0, 16], 240, '170 files across src and deno', 'README.md'],
-  ['2025-05-03', 'a21a012d', [1, 86, 84, 0, 16], 242, 'One file in packages', 'package.json'],
-  ['2025-06-01', '91267823', [407, 2, 1, 16, 0], 462, '407 files in packages', 'packages/zod/src/v4/classic/schemas.ts'],
-  ['2025-07-02', '90fa0cdc', [409, 2, 1, 16, 0], 464, 'Schema files move within packages', 'packages/zod/v4/classic/schemas.ts'],
-  ['2025-08-01', 'f2949a81', [456, 2, 1, 16, 0], 516, 'Version 4 documentation changes', 'packages/docs/content/v4/changelog.mdx'],
-  ['2025-11-01', '5be72e0e', [477, 2, 1, 16, 0], 542, 'Metadata documentation changes', 'packages/docs/content/metadata.mdx'],
-  ['2026-01-02', '21afffdb', [506, 2, 1, 16, 0], 569, 'More than 500 files in packages', 'packages/docs/content/v4/changelog.mdx'],
-  ['2026-05-01', '905761a5', [521, 2, 1, 16, 0], 585, 'API documentation changes', 'packages/docs/content/api.mdx'],
-  ['2026-06-10', '6f5e99fd', [522, 2, 1, 16, 0], 587, 'README.md becomes home.md', 'packages/docs-v3/home.md'],
-  ['2026-08-26', '43f729db', [595, 2, 1, 16, 0], 674, 'Tuple tests change in Zod 4', 'packages/zod/src/v4/classic/tests/tuple.test.ts'],
-]
+type Checkpoint = typeof zod.checkpoints[number]
+type Snapshot = typeof zod.snapshots[number]
+const last = zod.checkpoints.length - 1
+const views = { Timeline: LuChartNoAxesGantt, Files: LuFolder, Commit: LuGitCommitHorizontal }
+type View = keyof typeof views
 
-export const initialAtlasSha = '91267823'
-
-const formatDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' })
-const end = records.length - 1
-const start = Date.parse(records[0][0])
-const span = Date.parse(records[end][0]) - start
-const checkpoints = records.map(([date, sha, files, total, summary, path]) => ({
-  date: formatDate.format(Date.parse(date)), sha, files, total, summary, path,
-  percent: 100 * (Date.parse(date) - start) / span,
-}))
-const peak = Math.max(...checkpoints.flatMap(({ files }) => files))
-
-// Match the Atlas directory view's square-root thickness scale. Each observed
-// count holds to the next checkpoint, including when a directory empties.
-const bands = directories.map((_, row) => checkpoints.map(({ files, percent }, i) => {
-  if (!files[row] || i === end) return ''
-  const radius = Math.max(1.25, 11 * Math.sqrt(files[row] / peak))
-  return `M${percent},${14 - radius}H${checkpoints[i + 1].percent}v${radius * 2}H${percent}Z`
-}).join(''))
-
-function nearest(percent: number) {
-  return checkpoints.reduce((best, point, index) =>
-    Math.abs(point.percent - percent) < Math.abs(checkpoints[best].percent - percent) ? index : best, 0)
+function Files({ snapshot }: { snapshot: Snapshot }) {
+  if (!snapshot.totalFiles) return <p>No files in this folder at this date.</p>
+  return snapshot.nodes.map(id => {
+    const node = zod.nodes[id]
+    return (
+      <details key={id} className="atlas-folder">
+        <summary>
+          <LuChevronRight aria-hidden />
+          <span>{node.label}</span>
+          <i aria-hidden style={{ width: node.fileCount / snapshot.totalFiles * 100 + '%' }} />
+          <span>{node.fileCount}</span>
+        </summary>
+        {node.children.map(child => (
+          <div key={child.label}><span>{child.label}</span><span>{child.fileCount}</span></div>
+        ))}
+      </details>
+    )
+  })
 }
 
-export function AtlasDemo({ selection = initialAtlasSha, onSelectionChange }: {
-  selection?: string
-  onSelectionChange: (sha: string) => void
-}) {
-  const index = checkpoints.findIndex(({ sha }) => sha === selection)
-  const [preview, setPreview] = useState<number | null>(null)
-  const selected = checkpoints[index]
-  const flag = checkpoints[preview ?? index]
+function CommitEvidence({ checkpoint }: { checkpoint: Checkpoint }) {
+  const groups = [
+    { title: 'Candidate features', links: checkpoint.features },
+    { title: 'Candidate lifecycle stages', links: checkpoint.lifecycle },
+  ]
+  return (
+    <div className="atlas-commit">
+      <a href={'https://github.com/colinhacks/zod/commit/' + checkpoint.sha} target="_blank" rel="noreferrer">
+        <FaGithub aria-hidden /> colinhacks/zod <code>{checkpoint.sha.slice(0, 8)}</code><LuArrowUpRight aria-hidden />
+      </a>
+      {groups.map(({ title, links }) => links.length > 0 && (
+        <section key={title}>
+          <h3>{title}</h3>
+          {links.map(({ id, featureId, label }) => (
+            <a key={id} target="_blank" rel="noreferrer"
+              href={'https://atlas.eacholabs.com/?' + new URLSearchParams({
+                repo: 'zod', view: 'features', evidence: 'all', feature: featureId, sel: id,
+              })}>
+              {label}<LuArrowUpRight aria-hidden />
+            </a>
+          ))}
+        </section>
+      ))}
+      <h3>Paths changed in this commit</h3>
+      {checkpoint.changes.length ? (
+        <ul>
+          {checkpoint.changes.map(({ status, path }, index) => (
+            <li key={index}><span>{status}</span><code>{zod.paths[path]}</code></li>
+          ))}
+        </ul>
+      ) : <p>No changes relative to the first parent.</p>}
+    </div>
+  )
+}
 
-  function select(next: number) {
-    setPreview(null)
-    const bounded = Math.max(0, Math.min(end, next))
-    if (bounded === index) return
-    onSelectionChange(checkpoints[bounded].sha)
+function Changes({ changes, previous }: { changes: Snapshot['changes'], previous?: string }) {
+  const { paths, commitCount } = changes
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="atlas-changes">
+      <div className="atlas-stats" aria-label="File changes">
+        {(['added', 'moved', 'removed', 'modified'] as const).map(key => (
+          <div key={key}><strong>{changes[key]}</strong>{key}</div>
+        ))}
+      </div>
+      <details onToggle={event => setOpen(event.currentTarget.open)}>
+        <summary>
+          <span>{commitCount} commit{commitCount === 1 ? '' : 's'}{previous && ' since ' + previous}</span>
+          <span>{paths.length} path{paths.length === 1 ? '' : 's'} <LuChevronDown aria-hidden /></span>
+        </summary>
+        {open && (paths.length ? (
+          <ul aria-label="Changed paths in this interval">
+            {paths.map(id => <li key={id}><code>{zod.paths[id]}</code></li>)}
+          </ul>
+        ) : <p>No paths changed in this folder.</p>)}
+      </details>
+    </div>
+  )
+}
+
+export function AtlasDemo({ selection = initialAtlasSelection, onSelectionChange }: {
+  selection?: AtlasSelection
+  onSelectionChange: (selection: AtlasSelection) => void
+}) {
+  const [view, setView] = useState<View>('Timeline')
+  const scope = zod.scopes.find(({ scopePath }) => scopePath === selection.scope) ?? zod.scopes[0]
+  const parts = scope.scopePath.split('/').filter(Boolean)
+  const crumbs = [
+    { label: parts.length ? 'zod' : 'colinhacks/zod', path: '' },
+    ...parts.map((label, index) => ({ label, path: parts.slice(0, index + 1).join('/') })),
+  ]
+  const index = zod.checkpoints.findIndex(({ sha }) => sha.slice(0, 8) === selection.sha)
+  const selected = index >= 0 ? index : last
+  const checkpoint = zod.checkpoints[selected]
+  const snapshot = zod.snapshots[scope.snapshots[selected]]
+  const snapshotKey = checkpoint.sha + ':' + scope.scopePath
+  const breadcrumb = useRef<HTMLElement>(null)
+  const timeline = useRef<HTMLButtonElement>(null)
+  const previousScope = useRef(scope)
+  useLayoutEffect(() => {
+    if (previousScope.current !== scope) breadcrumb.current?.focus()
+    previousScope.current = scope
+  }, [scope])
+
+  function select(next: number, path = scope.scopePath) {
+    // All scopes share the same checkpoints. Carry the exact date into the folder and Visit link.
+    onSelectionChange({ sha: zod.checkpoints[next].sha.slice(0, 8), scope: path })
   }
 
   return (
-    <section className="atlas-demo" aria-label="Evolution Atlas directory lifespans for Zod">
+    <section className="atlas-demo" aria-label="Evolution Atlas directory lifespans for Zod"
+      onKeyDown={event => {
+        if (event.key !== 'Escape' || event.defaultPrevented) return
+        const open = (event.target as Element).closest('details[open]') ??
+          event.currentTarget.querySelector('details[open]')
+        if (open instanceof HTMLDetailsElement) {
+          open.open = false
+          open.querySelector('summary')?.focus()
+        } else if (view !== 'Timeline') {
+          setView('Timeline')
+          timeline.current?.focus()
+        } else if (parts.length) {
+          select(selected, crumbs[crumbs.length - 2].path)
+        } else return
+        event.preventDefault()
+      }}
+    >
       <header>
-        <span>Directory lifespans</span>
-        <code>colinhacks/zod</code>
+        <nav aria-label="Repository scope" tabIndex={-1} ref={breadcrumb}>
+          <LuGitBranch aria-hidden />
+          {crumbs.map(({ label, path }, i) => (
+            <span key={path}>
+              {i > 0 && <span aria-hidden>/</span>}
+              {path === scope.scopePath
+                ? <strong aria-current="location">{label}</strong>
+                : <button type="button" onClick={() => select(selected, path)}>{label}</button>}
+            </span>
+          ))}
+        </nav>
+        <span aria-live="polite" aria-atomic="true">
+          <span className="sr-only">{checkpoint.label}, </span>
+          {snapshot.totalFiles} file{snapshot.totalFiles === 1 ? '' : 's'}
+        </span>
       </header>
-      <div className="atlas-chart">
-        <div className="atlas-labels">
-          {directories.map((name, row) => (
-            <div key={name}>
-              {name}<span>{selected.files[row]}</span>
-            </div>
-          ))}
+
+      <div className="atlas-controls">
+        <div role="group" aria-label="Repository view">
+          {(Object.keys(views) as View[]).map(name => {
+            const Icon = views[name]
+            return (
+              <button type="button" key={name} ref={name === 'Timeline' ? timeline : undefined}
+                aria-pressed={view === name} onClick={() => setView(name)}>
+                <Icon aria-hidden />{name}
+              </button>
+            )
+          })}
         </div>
-        <div className="atlas-plot">
-          {bands.map((path, row) => (
-            <svg key={directories[row]} viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden>
-              <path d="M0 14H100" className="atlas-ground" vectorEffect="non-scaling-stroke" />
-              <path d={path} className={checkpoints[end].files[row] === 0 ? 'atlas-retired' : 'atlas-band'} />
-            </svg>
-          ))}
-          <i className="atlas-position" style={{ left: selected.percent + '%' }} />
-          {preview !== null && preview !== index && (
-            <i className="atlas-position atlas-preview" style={{ left: flag.percent + '%' }} />
-          )}
-          <span className="atlas-date" style={{ left: `clamp(42px, ${flag.percent}%, 100% - 42px)` }}>
-            {flag.date}
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step="any"
-            value={selected.percent}
-            aria-label="Explore Zod checkpoints"
-            aria-valuetext={`${selected.date}, ${selected.summary}, ${selected.total} files`}
-            onPointerMove={(event) => {
-              if (event.buttons || event.pointerType !== 'mouse') return
-              const rect = event.currentTarget.getBoundingClientRect()
-              setPreview(nearest((event.clientX - rect.left) / rect.width * 100))
-            }}
-            onPointerDown={() => setPreview(null)}
-            onPointerLeave={() => setPreview(null)}
-            onChange={(event) => select(nearest(event.currentTarget.valueAsNumber))}
-            onKeyDown={(event) => {
-              const keys: Record<string, number> = {
-                ArrowLeft: index - 1, ArrowDown: index - 1, ArrowRight: index + 1,
-                ArrowUp: index + 1, Home: 0, End: end, PageDown: index - 3, PageUp: index + 3,
-              }
-              if (event.key in keys) {
-                event.preventDefault()
-                select(keys[event.key])
-              }
-            }}
-          />
-          <div className="atlas-axis" aria-hidden><span>Mar 2020</span><span>2023</span><span>Aug 2026</span></div>
+        <div role="group" aria-label="Checkpoint navigation">
+          <button type="button" disabled={selected === 0} aria-label="Previous checkpoint" onClick={() => select(selected - 1)}>
+            <LuChevronLeft aria-hidden />
+          </button>
+          <time dateTime={checkpoint.date}>{checkpoint.label}</time>
+          <button type="button" disabled={selected === last} aria-label="Next checkpoint" onClick={() => select(selected + 1)}>
+            <LuChevronRight aria-hidden />
+          </button>
         </div>
       </div>
-      <div className="atlas-pager">
-        <button type="button" aria-label="Previous checkpoint" disabled={!index} onClick={() => select(index - 1)}>
-          <LuArrowLeft aria-hidden /> Previous
-        </button>
-        <span>{index + 1} / {checkpoints.length}</span>
-        <button type="button" aria-label="Next checkpoint" disabled={index === end} onClick={() => select(index + 1)}>
-          Next <LuArrowRight aria-hidden />
-        </button>
+
+      <div hidden={view !== 'Timeline'}>
+        <AtlasShape key={scope.scopePath} scope={scope} selected={selected} onSelect={select}
+          onScope={path => select(selected, path)} />
       </div>
-      <div className="atlas-detail" aria-live="polite" aria-atomic="true">
-        <div>
-          <span>{selected.total} files in repository</span>
-          <a href={`https://github.com/colinhacks/zod/commit/${selected.sha}`} target="_blank" rel="noopener noreferrer"
-            aria-label={`Open Zod commit ${selected.sha} on GitHub`}>
-            {selected.sha}<LuArrowUpRight aria-hidden />
-          </a>
+      {view !== 'Timeline' && (
+        <div className="atlas-list" key={view + snapshotKey} tabIndex={0} role="region" aria-label={view}>
+          {view === 'Files' ? <Files snapshot={snapshot} /> : <CommitEvidence checkpoint={checkpoint} />}
         </div>
-        <strong>{selected.summary}</strong>
-        <code>{selected.path}</code>
-      </div>
+      )}
+      <Changes key={snapshotKey} changes={snapshot.changes} previous={zod.checkpoints[selected - 1]?.label} />
     </section>
   )
 }

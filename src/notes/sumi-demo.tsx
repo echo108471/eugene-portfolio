@@ -1,84 +1,98 @@
-import { useState, type ButtonHTMLAttributes } from 'react'
+import { useCallback, useEffect, useRef, useState, type ButtonHTMLAttributes } from 'react'
+import { ReadingControls, RollingAmount, RollingCount, type MethodOrder } from './sumi-controls'
+import { equipment, ingredients, parts, readerFocus, recipe, type Step, type Supply, type Target, type Units } from './sumi-recipe'
 import './sumi-demo.css'
 
-const parts = ['Honey butter', 'Toast'] as const
-const ingredients = ['butter', 'bread', 'honey'] as const
-const equipment = ['Skillet', 'Bowl'] as const
-type Supply = typeof ingredients[number] | typeof equipment[number]
-type Part = typeof parts[number]
-type Item = Supply | Part | 'mix' | 'melt' | 'toast'
-
-// Each component owns its own butter. The shopping quantity is their sum.
-function recipe(servings: number) {
-  const spoonfuls = servings % 2 ? (servings > 1 ? Math.floor(servings / 2) + '½' : '½') : servings / 2
-  const portion = spoonfuls + ' tbsp'
-  const bread = servings + (servings === 1 ? ' slice' : ' slices')
-  const honey = spoonfuls + ' tsp'
-  const steps = [
-    { id: 'melt', part: 'Toast', uses: ['butter', 'Skillet'],
-      text: `Melt ${portion} butter in a skillet over low heat.` },
-    { id: 'mix', part: 'Honey butter', uses: ['butter', 'honey', 'Bowl'],
-      text: `Mix ${portion} butter with ${honey} honey in a bowl.` },
-    { id: 'toast', part: 'Toast', uses: ['bread', 'Skillet'],
-      text: `Toast ${bread} of bread on both sides. Spread with honey butter.` },
-  ] as const
-  return { steps, portion, bread, honey }
-}
-
 export function SumiDemo() {
-  const [servings, setServings] = useState(2)
-  const [grouped, setGrouped] = useState(false)
-  const [selected, select] = useState<Item>()
-  const [preview, previewItem] = useState<Item>()
-  const { steps, portion, bread, honey } = recipe(servings)
-  const active = selected ?? preview
-  const step = steps.find(s => s.id === active)
-  const part = step?.part ?? parts.find(p => p === active)
-  const usesSupply = (uses: readonly Supply[]) => uses.some(id => id === active)
-  const relatedPart = (p: Part) => part === p || preview === p ||
-    (grouped && steps.some(s => s.part === p && (s.id === preview || usesSupply(s.uses))))
+  const [units, setUnits] = useState<Units>('US')
+  const [order, setOrder] = useState<MethodOrder>('Components')
+  const [componentSelection, selectComponent] = useState<Target>()
+  const [stepsSelection, selectSteps] = useState<Target>()
+  const [pointed, point] = useState<Target>()
+  const [focused, focus] = useState<Target>()
+  const leaveTimer = useRef<number>(undefined)
+  const grouped = order === 'Components'
+  const selected = grouped ? componentSelection : stepsSelection
+  const select = grouped ? selectComponent : selectSteps
+  const preview = pointed ?? focused
+  const { steps, portion, bread, honey, butter } = recipe(units)
+  const view = readerFocus(steps, selected, preview)
+  const quantity = { butter: view.references.includes('butter') ? portion : butter, bread, honey }
 
-  // Pointing at a step previews its whole component. Pinning narrows the rail
-  // to the exact references in that step, without moving the instructions.
-  const references: readonly Supply[] = selected && step
-    ? step.uses
-    : steps.filter(s => s.part === part).flatMap(s => s.uses)
-  const quantity = {
-    butter: references.includes('butter') ? portion : servings + ' tbsp',
-    bread,
-    honey,
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), [])
+
+  function hover(id?: Target) {
+    window.clearTimeout(leaveTimer.current)
+    point(id)
   }
 
-  function clear() {
+  function leavePart() {
+    // Bridge the gap between sections without briefly rolling back to totals.
+    window.clearTimeout(leaveTimer.current)
+    leaveTimer.current = window.setTimeout(() => point(undefined), 120)
+  }
+
+  function toggle(id: Target) {
+    select(current => current === id ? undefined : id)
+  }
+
+  const dismiss = useCallback((keepPointer = false) => {
     select(undefined)
-    previewItem(undefined)
+    focus(undefined)
+    if (!keepPointer) point(undefined)
+  }, [select])
+
+  // A click in the space around a step can leave focus on the document.
+  // Handle Escape before the portfolio's window-level Back shortcut.
+  useEffect(() => {
+    if (!selected && !focused) return
+    function onEscape(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      if (e.target !== document.body && !(e.target instanceof Element && e.target.closest('.sumi-demo'))) return
+      e.preventDefault()
+      const overSupply = [...ingredients, ...equipment].some(id => id === pointed)
+      dismiss(!grouped && !overSupply)
+    }
+    document.addEventListener('keydown', onEscape)
+    return () => document.removeEventListener('keydown', onEscape)
+  }, [selected, focused, grouped, pointed, dismiss])
+
+  function changeOrder(next: MethodOrder) {
+    hover()
+    focus(undefined)
+    // Sumi opens Steps as a temporary reading view of the saved recipe.
+    selectSteps(undefined)
+    setOrder(next)
   }
 
-  function control(id: Item): ButtonHTMLAttributes<HTMLButtonElement> {
+  function control(id: Target, trackPointer = true): ButtonHTMLAttributes<HTMLButtonElement> {
     return {
       type: 'button',
       'aria-pressed': selected === id,
-      onPointerEnter: e => { if (e.pointerType !== 'touch') previewItem(id) },
-      onPointerLeave: () => previewItem(undefined),
-      onFocus: e => { if (e.currentTarget.matches(':focus-visible')) previewItem(id) },
-      onBlur: () => previewItem(undefined),
-      onClick: () => select(selected === id ? undefined : id),
+      onPointerEnter: trackPointer ? e => { if (e.pointerType !== 'touch') hover(id) } : undefined,
+      onFocus: e => { if (e.currentTarget.matches(':focus-visible')) focus(id) },
+      onBlur: () => focus(undefined),
+      onClick: () => toggle(id),
     }
   }
 
   function supplies(title: string, items: readonly Supply[]) {
-    const count = part ? items.filter(id => references.includes(id)).length : items.length
+    const count = view.part ? items.filter(id => view.references.includes(id)).length : items.length
     return (
       <section aria-label={title}>
-        <h3>{title}<span key={count}>{count}</span></h3>
+        <h3>{title}<RollingCount count={count} /></h3>
         {items.map(id => {
           const amount = id === 'Skillet' || id === 'Bowl' ? null : quantity[id]
-          const lit = references.includes(id) || id === active || id === preview
+          const name = id === 'bread' ? 'of bread' : id
+          const related = view.references.includes(id)
+          const lit = view.supplyLit(id)
           return (
-            <button key={id} {...control(id)} data-supply={id} data-lit={lit} data-dim={!!part && !lit}>
+            <button key={id} {...control(id)} onPointerLeave={() => hover()} data-supply={id}
+              data-lit={lit} data-related={related} data-dim={!!view.part && !lit}
+              aria-label={amount ? `Select ingredient: ${amount} ${name}` : `Select equipment: ${name}`}>
               <span>
-                {amount && <><span key={amount} className="sumi-amount" data-split={id === 'butter' && references.includes(id)}>{amount}</span> </>}
-                {id === 'bread' ? 'of bread' : id}
+                {amount && <><span data-split={id === 'butter' && related}><RollingAmount value={amount} /></span> </>}
+                {name}
               </span>
             </button>
           )
@@ -87,17 +101,16 @@ export function SumiDemo() {
     )
   }
 
-  function component(p: Part) {
-    return <button key={p} {...control(p)} data-component={p} data-lit={relatedPart(p)}>{p}</button>
-  }
-
-  function method(list: readonly typeof steps[number][]) {
+  function method(list: readonly Step[], label: string) {
     return (
-      <ol>
+      <ol aria-label={label} onPointerLeave={grouped ? undefined : () => hover()}>
         {list.map((s, index) => (
-          <li key={s.id} data-lit={grouped ? undefined : active === s.part || usesSupply(s.uses)}>
-            <button {...control(s.id)} data-step={s.id} data-preview={preview === s.id}>
-              <span>{index + 1}.</span><span>{s.text}</span>
+          <li key={s.id} data-lit={!grouped && view.stepLit(s)}>
+            <button {...control(s.id, !grouped)} data-step={s.id} data-preview={!grouped && preview === s.id}>
+              <span>{index + 1}.</span>
+              <span>{s.text.map((piece, i) => typeof piece === 'string'
+                ? piece
+                : <RollingAmount key={i} value={piece.amount} />)}</span>
             </button>
           </li>
         ))}
@@ -106,48 +119,41 @@ export function SumiDemo() {
   }
 
   return (
-    <section
-      className="sumi-demo"
-      aria-label="Sumi sample recipe"
-      onClick={e => { if (!(e.target as Element).closest('button')) clear() }}
-      onKeyDown={e => {
-        if (e.key === 'Escape' && (selected || preview)) {
-          e.stopPropagation()
-          clear()
-        }
+    <section className="sumi-demo" aria-label="Sumi sample recipe"
+      onPointerDownCapture={e => { if (e.pointerType === 'touch') hover() }}
+      onClick={e => {
+        if (!(e.target as Element).closest('button, .sumi-part')) dismiss()
       }}
     >
-      <h2>Honey butter toast</h2>
-      <div className="sumi-controls">
-        <div role="group" aria-label="Servings">
-          Serves
-          <button type="button" aria-label="Fewer servings" disabled={servings === 1} onClick={() => setServings(servings - 1)}>−</button>
-          <output aria-label="Servings">{servings}</output>
-          <button type="button" aria-label="More servings" disabled={servings === 8} onClick={() => setServings(servings + 1)}>+</button>
-        </div>
-        <div role="group" aria-label="Method order" className="sumi-order">
-          {['Components', 'Steps'].map((label, i) => (
-            <button key={label} type="button" aria-pressed={grouped === (i === 0)}
-              onClick={() => { clear(); setGrouped(i === 0) }}>{label}</button>
-          ))}
-        </div>
-      </div>
+      <ReadingControls units={units} order={order} setUnits={setUnits} setOrder={changeOrder} />
       <div className="sumi-spread">
-        <div className="sumi-rail">
-          {supplies('Ingredients', ingredients)}
+        <aside className="sumi-rail" aria-label="Ingredients and equipment">
           {supplies('Equipment', equipment)}
-        </div>
+          {supplies('Ingredients', ingredients)}
+        </aside>
         <section className="sumi-method" aria-label="Method">
-          <h3>Method</h3>
+          <h3>Method{grouped && <RollingCount count={view.componentCount} noun="component" />}</h3>
           {grouped ? parts.map(p => (
-            <div key={p} className="sumi-part" data-lit={relatedPart(p)}>
-              {component(p)}
-              {method(steps.filter(s => s.part === p))}
-            </div>
+            <section key={p} className="sumi-part" aria-label={p + ' method'} data-lit={view.componentLit(p)}
+              onPointerEnter={e => { if (e.pointerType !== 'touch') hover(p) }}
+              onPointerLeave={leavePart}
+              onClick={e => { if (!(e.target as Element).closest('button')) toggle(p) }}>
+              <h4>
+                <button type="button" aria-label={'Focus ' + p} aria-pressed={view.selectedPart === p}
+                  data-component={p} data-preview={view.previewPart === p} onClick={() => toggle(p)}>
+                  {p}<span aria-hidden="true">{view.selectedPart === p ? 'Focused' : 'Focus'}</span>
+                </button>
+              </h4>
+              {method(steps.filter(s => s.part === p), p + ' steps')}
+            </section>
           )) : (
             <>
-              <div role="group" aria-label="Step components">{parts.map(component)}</div>
-              {method(steps)}
+              <div role="group" aria-label="Step components" className="sumi-parts" onPointerLeave={() => hover()}>
+                {parts.map(p => (
+                  <button key={p} {...control(p)} data-component={p} data-lit={view.part === p}>{p}</button>
+                ))}
+              </div>
+              {method(steps, 'Steps')}
             </>
           )}
         </section>

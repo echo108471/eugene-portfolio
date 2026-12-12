@@ -1,300 +1,147 @@
+/* The portfolio theme carries through to the charts and their hover states. */
 .cattlelog-demo {
-  --navy: rgb(30 54 75);
-  --gold: rgb(250 222 147);
-  --chart-ink: light-dark(rgb(41 82 115), rgb(162 202 232));
-  --violet: rgb(119 96 216);
-  --coral: rgb(230 97 92);
-  --gutter: clamp(12px, 4vw, 20px);
-  width: 100%;
-  container-type: inline-size;
+  --cd-blue: light-dark(rgb(26 82 118), rgb(154 201 235));
+  --cd-ink: light-dark(rgb(55 65 81), var(--ink));
+  --cd-muted: light-dark(rgb(99 108 122), var(--ink-soft));
+  --cd-rule: light-dark(rgb(229 231 235), rgb(64 65 72));
+  --cd-stroke: light-dark(rgb(176 184 195), rgb(126 129 143));
+  --cd-hover: light-dark(rgb(245 247 249), rgb(49 50 57));
+  --cd-violet: light-dark(rgb(152 124 219), rgb(182 159 242));
+  --cd-coral: light-dark(rgb(229 107 111), rgb(245 139 140));
+  --cd-sky: light-dark(rgb(111 152 219), rgb(130 178 241));
+  --cd-amber: light-dark(rgb(245 185 113), rgb(248 197 132));
+  --cd-green: light-dark(rgb(3 192 60), rgb(114 204 163));
+  --cd-pink: light-dark(rgb(203 153 201), rgb(229 162 210));
+  --accent: var(--cd-blue);
+  container: cattle / inline-size;
   background: var(--paper-raised);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  font: 400 14px/1.4 'DM Sans Variable', system-ui, sans-serif;
-  letter-spacing: -.02em;
-  font-variant-numeric: tabular-nums;
+  color: var(--cd-ink);
+  border: 1px solid var(--cd-rule);
+  border-radius: 12px;
+  padding: 18px var(--demo-inset) 16px;
+  font: 400 14px/1.5 'Figtree Variable', sans-serif;
+  letter-spacing: normal;
 }
-
-.dark .cattlelog-demo {
-  --violet: rgb(172 154 255);
-  --coral: rgb(252 137 123);
-}
-.cattlelog-demo [data-prof="0"] { --series: var(--violet); }
-.cattlelog-demo [data-prof="1"] { --series: var(--coral); }
-
-.cattlelog-demo .cd-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px var(--gutter);
-  font-size: 12px;
-  color: white;
-  background: var(--navy);
-  border-radius: 13px 13px 0 0;
-}
-
-.cattlelog-demo .cd-top strong {
-  font-size: 18px;
-  font-weight: 850;
-  letter-spacing: -.06em;
-}
-
-.cattlelog-demo .cd-top strong span { color: var(--gold); }
-
-.cattlelog-demo .cd-search {
-  margin: 14px var(--gutter) 12px;
-  position: relative;
-  color: var(--ink-soft);
-}
-
-.cattlelog-demo .cd-search input {
-  height: 38px;
-  width: 100%;
-  padding: 0 34px;
-  color: var(--ink);
-  background: var(--wash);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-}
-
-.cattlelog-demo input::placeholder { color: var(--ink-faint); }
-
-.cattlelog-demo .cd-search svg {
-  position: absolute;
-  pointer-events: none;
-  width: 16px;
-  height: 16px;
-  top: 11px;
-}
-
-.cattlelog-demo .cd-search svg:first-child { left: 11px; }
-.cattlelog-demo .cd-search svg:last-of-type { right: 11px; }
-
-.cattlelog-demo .cd-search ul {
-  position: absolute;
-  inset: 100% 0 auto;
-  margin-top: 6px;
-  z-index: 2;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--paper-raised);
-  box-shadow: 0 8px 18px rgb(0 0 0 / 12%);
-}
-
-.cattlelog-demo .cd-search li {
-  padding: 10px 8px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 13px;
-}
-
-.cattlelog-demo .cd-search li[aria-disabled] { cursor: default; }
-.cattlelog-demo .cd-search li[aria-selected="true"] {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-}
-
-.cattlelog-demo .cd-course {
-  margin-inline: var(--gutter);
-  color: var(--ink-soft);
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  font-size: 13px;
-  padding-bottom: 3px;
-}
-.cattlelog-demo .cd-course > div {
-  padding: 7px 10px;
-  background: var(--wash);
-  border-radius: 9px 9px 0 0;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 3px;
-  text-wrap: pretty;
-}
-.cattlelog-demo .cd-course label {
+.cattlelog-demo h2 { font-size: 16px; font-weight: 600; }
+.cd-roster {
   display: grid;
-  grid-template-columns: 15px 1fr min(32%, 86px) 1fr;
-  align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 0 10px;
-  cursor: pointer;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+  margin-top: 8px;
 }
-.cattlelog-demo .cd-course label:hover { background: var(--wash); }
-.cattlelog-demo .cd-course input { accent-color: var(--chart-ink); width: 15px; height: 15px; cursor: pointer; }
-.cattlelog-demo .cd-course label > span:last-child {
-  font-size: 12px;
-  justify-self: end;
-  white-space: nowrap;
-}
-.cattlelog-demo .cd-spark {
-  height: 19px;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: end;
-  gap: 1px;
-}
-.cattlelog-demo .cd-spark i {
-  flex: 1;
-  background: var(--chart-ink);
-  border-radius: 1px 1px 0 0;
-}
-.cattlelog-demo input:checked ~ .cd-spark i { background: var(--series); }
-
-.cattlelog-demo :is(.cd-course, .cd-search) strong {
-  display: inline-block;
-  margin-right: 4px;
-  color: var(--ink);
-}
-
-.cattlelog-demo .cd-modes {
-  display: flex;
-  margin: 4px var(--gutter) 0;
-  gap: 18px;
-  border-bottom: 1px solid var(--line);
-}
-
-.cattlelog-demo .cd-modes button {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  min-height: 38px;
-  margin-bottom: -1px;
-  border-bottom: 2px solid transparent;
-  color: var(--ink-soft);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.cattlelog-demo .cd-modes svg { font-size: 16px; }
-.cattlelog-demo .cd-modes button:hover { color: var(--chart-ink); }
-.cattlelog-demo .cd-modes button[aria-pressed="true"] {
-  color: var(--chart-ink);
-  border-color: currentColor;
-}
-
-.cattlelog-demo .cd-plot {
-  position: relative;
-  margin: 20px var(--gutter) 34px calc(var(--gutter) + 34px);
-  height: 116px;
-  color: var(--ink-faint);
-  font-size: 11px;
-}
-
-.cattlelog-demo .cd-tick {
+.cd-roster label {
   display: flex;
   align-items: center;
   gap: 6px;
-  position: absolute;
-  inset-inline: -34px 0;
-  transform: translateY(-50%);
-}
-
-.cattlelog-demo .cd-tick::after {
-  content: '';
-  border-top: 1px dashed var(--line);
-  width: calc(100% - 34px);
-  margin-left: auto;
-}
-
-.cattlelog-demo .cd-plot svg,
-.cattlelog-demo .cd-columns {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-}
-
-.cattlelog-demo .cd-empty {
-  min-height: 212px;
-  display: grid;
-  place-items: center;
   font-size: 13px;
-  color: var(--ink-faint);
+  min-height: 36px;
+  margin-inline: -7px;
+  padding-inline: 7px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color .16s;
 }
-.cattlelog-demo polyline { fill: none; stroke: var(--series); stroke-width: 2; }
-.cattlelog-demo .cd-plot path { stroke: var(--series); stroke-dasharray: 3 4; opacity: .55; }
-
-.cattlelog-demo .cd-columns button {
-  position: relative;
+@media (hover: hover) {
+  .cd-roster label:hover { background: var(--cd-hover); }
+}
+.cd-roster input {
+  appearance: none;
+  height: 16px;
+  width: 16px;
+  flex: none;
+  border: 1.5px solid var(--cd-stroke);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color .16s, border-color .16s;
+}
+.cd-roster input:checked { border-color: var(--cd-series); background: var(--cd-series); }
+.cd-spark { width: 48px; min-width: 0; height: 20px; margin-left: auto; fill: var(--cd-blue); transition: fill .16s; }
+.cd-roster input:checked ~ .cd-spark { fill: var(--cd-series); }
+.cd-roster span { flex: none; }
+.cd-roster span:last-child {
+  color: var(--cd-muted);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+/* Keep the campus reference alongside the tabs so the plot stays put. */
+.cd-charts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.cd-plot { grid-column: 1 / -1; min-width: 0; }
+.cd-campus {
+  display: block;
+  color: var(--cd-muted);
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: right;
+}
+.cd-tabs {
   display: flex;
-  justify-content: center;
-  align-items: end;
-  gap: 1px;
-  flex: 1;
-  border-radius: 3px;
-  outline-offset: 1px;
+  width: fit-content;
+  gap: 24px;
+  margin: 12px 0 14px;
+  border-bottom: 1px solid var(--cd-rule);
 }
-
-.cattlelog-demo .cd-columns button[aria-pressed="true"] {
-  background: var(--wash);
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.cattlelog-demo .cd-bar {
-  width: 34%;
-  border-radius: 2px 2px 0 0;
-  background: var(--series);
-}
-
-.cattlelog-demo .cd-point {
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1.5px solid var(--paper-raised);
-  transform: translateY(50%);
-  background: var(--series);
-}
-
-.cattlelog-demo .cd-label {
-  position: absolute;
-  top: calc(100% + 5px);
-  white-space: nowrap;
-}
-
-.cattlelog-demo figcaption {
+.cd-tabs button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin: 0 var(--gutter) 13px;
-  padding: 10px 0 0;
-  border-top: 1px solid var(--line);
+  gap: 7px;
+  min-height: 40px;
+  color: var(--cd-muted);
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color .16s, border-color .16s;
+}
+.cd-tabs button:hover { color: var(--cd-blue); }
+.cd-tabs button[aria-selected="true"] { color: var(--cd-blue); border-color: currentColor; }
+.cd-tabs svg { width: 16px; height: 16px; }
+.cd-plot .recharts-surface { font-size: 12px; }
+.cd-plot .recharts-surface:focus-visible { outline: 2px solid var(--cd-blue); outline-offset: 2px; }
+.cd-plot .recharts-cartesian-grid line { stroke: var(--cd-rule); }
+.cd-plot .recharts-tooltip-cursor { fill: var(--cd-hover); stroke: var(--cd-rule); }
+.cd-tip {
+  background: light-dark(var(--paper-raised), rgb(52 53 60));
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow: 0 3px 16px rgb(0 0 0 / 12%);
   font-size: 13px;
-  color: var(--ink-soft);
+  padding-bottom: 6px;
+}
+.cd-tip strong { display: block; padding: 3px 12px; margin-bottom: 6px; text-align: center; color: var(--paper-raised); background: var(--cd-blue); }
+.cd-tip p { display: flex; align-items: center; gap: 6px; padding-inline: 10px; }
+.cd-tip i { width: 8px; height: 8px; border-radius: 50%; }
+.cd-tip b { font-weight: 600; margin-left: auto; padding-left: 10px; }
+.cd-data table { width: 100%; text-align: left; font-variant-numeric: tabular-nums; }
+@media not (scripting: none) {
+  .cd-plot[data-active="false"] { display: none; }
+  .cd-data { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (scripting: none) {
+  .cd-roster input, .cd-tabs, .cd-plot .recharts-responsive-container { display: none; }
+  .cd-data caption { text-align: left; font-weight: 600; margin: 16px 0 6px; }
+  .cd-roster label { cursor: default; }
+}
+@media (forced-colors: active) {
+  .cd-roster input { appearance: auto; }
 }
 
-.cattlelog-demo figcaption :is(b, strong) { color: var(--ink); }
-.cattlelog-demo figcaption b { margin-left: 3px; }
-.cattlelog-demo figcaption span::before {
-  content: '';
-  display: inline-block;
-  margin-right: 5px;
-  width: 9px;
-  height: 9px;
-  border-radius: 2px;
-  background: var(--series);
+@container cattle (width < 452px) {
+  .cd-roster { grid-template-columns: minmax(0, 1fr); }
+  .cd-roster label { min-height: 40px; gap: 8px; }
+  .cd-spark { width: 80px; }
+  .cd-plot .recharts-surface { font-size: 11px; }
 }
-
-@container (max-width: 340px) {
-  .cattlelog-demo .cd-plot { font-size: 10px; }
-  .cattlelog-demo figcaption { font-size: 12px; }
-  .cattlelog-demo .cd-course label {
-    grid-template-columns: 15px 1fr 27% 1fr;
-    font-size: 12px;
-    gap: 5px;
-  }
+@container cattle (width < 360px) {
+  .cd-campus span { display: block; }
 }
-
-@media (pointer: coarse) {
-  .cattlelog-demo .cd-search input { font-size: 16px; }
-  .cattlelog-demo .cd-course label { min-height: 38px; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .cattlelog-demo .cd-bar { transition: height .32s var(--ease); }
-  .cattlelog-demo .cd-modes button { transition: color .2s, border-color .2s; }
+@container cattle (width <= 306px) {
+  .cd-tabs { gap: 14px; }
+  .cd-tabs button { font-size: 13px; gap: 5px; }
+  .cattlelog-demo h2 { font-size: 15px; }
+  .cd-plot .recharts-xAxis-tick-labels { font-size: 10px; letter-spacing: -.025em; }
 }

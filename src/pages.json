@@ -15,7 +15,7 @@
     "name": "Sumi",
     "title": "Sumi — Writing and Refining Recipes | Eugene Cho",
     "subtitle": "Writing and refining recipes",
-    "description": "Sumi is Eugene Cho’s project for writing and refining recipes. Try a honey butter toast recipe, adjust the servings, and see where each ingredient is used."
+    "description": "Sumi is Eugene Cho’s app for writing, refining, and saving recipes. Explore a honey butter toast recipe and see which ingredients and tools each step uses."
   },
   "evolution-atlas": {
     "name": "Evolution Atlas",
@@ -27,6 +27,6 @@
     "name": "Cattlelog",
     "title": "Cattlelog — UC Davis Grade Distributions | Eugene Cho",
     "subtitle": "Comparing grades at UC Davis",
-    "description": "Eugene Cho helped start Cattlelog at UC Davis. Try his grade distribution demo to compare courses, instructors, and GPA trends with sample data."
+    "description": "Eugene Cho helped start Cattlelog and led the team at UC Davis. Compare ECS 120 grade distributions and quarterly GPA trends across six professors."
   }
 }

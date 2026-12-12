@@ -68,7 +68,7 @@ button, input { font: inherit; letter-spacing: inherit; }
   animation-timing-function: var(--ease);
 }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
-.notes-site h1, .notes-site h2 { font-weight: 500; color: var(--ink); }
+.notes-site h1, #projects h2 { font-weight: 500; color: var(--ink); }
 .signature > a { font-weight: 500; }
 .signature > :is(h1, a), .note > h1 { font-size: 1.25rem; letter-spacing: -.038em; }
 
@@ -165,13 +165,23 @@ button, input { font: inherit; letter-spacing: inherit; }
   transition: transform .3s var(--ease);
 }
 .outlink:hover, .next-note:hover, .return-link:hover { color: var(--ink); }
-.outlink:hover svg.arrow { transform: translate(2px, -2px); }
+.note-links .outlink:hover svg.arrow { transform: translate(2px, -2px); }
 .return-link:hover svg { transform: translateX(-3px); }
 .next-note:hover svg { transform: translateX(3px); }
 
 .note > h1 { margin: 10px 0; outline: none; }
 .note > p { margin-block: 10px 24px; }
 .note > p:last-of-type { margin-block: 22px 10px; }
+/* Align both charts with the prose, leaving room for the card's padding and border. */
+.project-demo:is([data-project="cattlelog"], [data-project="evolution-atlas"]) {
+  --demo-inset: 20px;
+  --demo-width: min(100% + 2 * (var(--demo-inset) + 1px), 100vw - 24px);
+  width: var(--demo-width);
+  margin-inline: calc((100% - var(--demo-width)) / 2);
+}
+@media (max-width: 520px) {
+  .project-demo:is([data-project="cattlelog"], [data-project="evolution-atlas"]) { --demo-inset: 12px; }
+}
 .note-links { gap: 12px; flex-wrap: wrap; }
 .next-note { margin-left: auto; }
 .next-note, .return-link { gap: 7px; }
