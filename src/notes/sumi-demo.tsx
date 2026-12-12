@@ -70,7 +70,7 @@ export function SumiDemo() {
     const count = part ? items.filter(id => references.includes(id)).length : items.length
     return (
       <section aria-label={title}>
-        <h4>{title}<span key={count}>{count}</span></h4>
+        <h3>{title}<span key={count}>{count}</span></h3>
         {items.map(id => {
           const amount = id === 'Skillet' || id === 'Bowl' ? null : quantity[id]
           const lit = references.includes(id) || id === active || id === preview
@@ -117,7 +117,7 @@ export function SumiDemo() {
         }
       }}
     >
-      <h3>Honey butter toast</h3>
+      <h2>Honey butter toast</h2>
       <div className="sumi-controls">
         <div role="group" aria-label="Servings">
           Serves
@@ -138,7 +138,7 @@ export function SumiDemo() {
           {supplies('Equipment', equipment)}
         </div>
         <section className="sumi-method" aria-label="Method">
-          <h4>Method</h4>
+          <h3>Method</h3>
           {grouped ? parts.map(p => (
             <div key={p} className="sumi-part" data-lit={relatedPart(p)}>
               {component(p)}

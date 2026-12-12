@@ -1,0 +1,32 @@
+{
+  "home": {
+    "name": "Eugene Cho",
+    "title": "Eugene Cho — Software Engineer",
+    "subtitle": "Software engineer",
+    "description": "Eugene Cho is a software engineer at Sealing Technologies and a UC Davis alum. Explore his work on Sumi, Evolution Atlas, and Cattlelog."
+  },
+  "experience": {
+    "name": "Experience",
+    "title": "Software Engineering Experience — Eugene Cho",
+    "subtitle": "Software engineering and product work",
+    "description": "Eugene Cho’s work at Sealing Technologies, AggieWorks, Persist AI, Kaiser Permanente, and PNA Bio, from offline AI deployments to course search at UC Davis."
+  },
+  "sumi": {
+    "name": "Sumi",
+    "title": "Sumi — Writing and Refining Recipes | Eugene Cho",
+    "subtitle": "Writing and refining recipes",
+    "description": "Sumi is Eugene Cho’s project for writing and refining recipes. Try a honey butter toast recipe, adjust the servings, and see where each ingredient is used."
+  },
+  "evolution-atlas": {
+    "name": "Evolution Atlas",
+    "title": "Evolution Atlas — Visualizing Git History | Eugene Cho",
+    "subtitle": "Visualizing Git history",
+    "description": "Explore six years of Git history in Evolution Atlas, a repository visualization by Eugene Cho. Move through Zod’s history to see how its directories changed."
+  },
+  "cattlelog": {
+    "name": "Cattlelog",
+    "title": "Cattlelog — UC Davis Grade Distributions | Eugene Cho",
+    "subtitle": "Comparing grades at UC Davis",
+    "description": "Eugene Cho helped start Cattlelog at UC Davis. Try his grade distribution demo to compare courses, instructors, and GPA trends with sample data."
+  }
+}

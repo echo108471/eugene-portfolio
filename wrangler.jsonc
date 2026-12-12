@@ -1,0 +1,10 @@
+{
+  "name": "eugene-portfolio",
+  "compatibility_date": "2026-12-12",
+  "build": { "command": "npm run build" },
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

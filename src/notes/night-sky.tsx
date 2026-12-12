@@ -1,24 +1,7 @@
+import patterns from './patterns.json'
 import './night-sky.css'
 
-// Each project's stars trace something from the work itself.
-const patterns = {
-  // A ladle, shaped like the Big Dipper.
-  sumi: {
-    stars: [[11, 7], [23, 8], [31, 13], [45, 15], [52, 25], [68, 23], [76, 10]],
-    lines: [0, 1, 2, 3, 4, 5, 6, 3],
-  },
-  // A branch splitting from a file's history.
-  'evolution-atlas': {
-    stars: [[11, 21], [28, 19], [41, 8], [52, 6], [68, 12], [47, 25], [62, 21], [77, 19]],
-    lines: [0, 1, 2, 3, 4, null, 1, 5, 6, 7],
-  },
-  // An open course catalog, with a star at each end of the spine.
-  cattlelog: {
-    stars: [[19, 5], [32, 6], [44, 11], [56, 6], [69, 5], [69, 21], [56, 22], [44, 27], [32, 22], [19, 21]],
-    lines: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, null, 2, 7],
-  },
-}
-
+// A ladle, a branch in Git history, and an open course catalog.
 export function Constellation({ project }: { project: keyof typeof patterns }) {
   const { stars, lines } = patterns[project]
   const path = 'M' + lines.map(i => i === null ? 'M' : stars[i].join(',')).join(' ')

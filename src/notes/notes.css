@@ -69,7 +69,8 @@ button, input { font: inherit; letter-spacing: inherit; }
 }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
 .notes-site h1, .notes-site h2 { font-weight: 500; color: var(--ink); }
-.signature h1, .note h2 { font-size: 1.25rem; letter-spacing: -.038em; }
+.signature > a { font-weight: 500; }
+.signature > :is(h1, a), .note > h1 { font-size: 1.25rem; letter-spacing: -.038em; }
 
 .echo-mark {
   position: relative;
@@ -168,7 +169,7 @@ button, input { font: inherit; letter-spacing: inherit; }
 .return-link:hover svg { transform: translateX(-3px); }
 .next-note:hover svg { transform: translateX(3px); }
 
-.note h2 { margin: 10px 0; outline: none; }
+.note > h1 { margin: 10px 0; outline: none; }
 .note > p { margin-block: 10px 24px; }
 .note > p:last-of-type { margin-block: 22px 10px; }
 .note-links { gap: 12px; flex-wrap: wrap; }

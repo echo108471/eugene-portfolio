@@ -1,4 +1,4 @@
-/* Both marks share the arrow's footprint. Only the direction of arrival varies. */
+/* The seasonal symbols occupy the same space as the arrow. */
 .seasonal-arrow { display: grid; }
 .seasonal-arrow svg {
   grid-area: 1 / 1;
@@ -6,9 +6,9 @@
   transition: opacity .14s, transform .24s var(--ease);
 }
 .seasonal-arrow.spring { --arrival: scale(.4) rotate(-18deg); }
-.seasonal-arrow.summer { --arrival: translateY(2px) rotate(-32deg); }
+.seasonal-arrow.summer { --arrival: translateY(2px) rotate(-12deg) scaleX(.3); }
 .seasonal-arrow.fall { --arrival: translate(2px, -3px) rotate(28deg); }
-.seasonal-arrow.winter { --arrival: translateY(-4px) rotate(-16deg); }
+.seasonal-arrow.winter { --arrival: translateY(2px) rotate(-7deg) scale(.8); }
 .seasonal-arrow svg:last-child {
   opacity: var(--season-visible, 0);
   transform: var(--arrival);

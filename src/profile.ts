@@ -37,3 +37,5 @@ export const experience = [
 
 export const resume = '/EugeneChoResume.pdf'
 export const email = 'eugene.a.cho@gmail.com'
+export const github = 'https://github.com/echo108471'
+export const linkedin = 'https://www.linkedin.com/in/eachoo/'

@@ -3,12 +3,9 @@ import { transition } from './transition'
 import sky from './sky.svg?no-inline'
 import { SkyEvent } from './night-sky'
 
-const root = document.documentElement
-const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-
 // Warm the paper in the late afternoon. The light/dark preference stays independent.
 function updateLight() {
+  const root = document.documentElement
   const now = new Date()
   const hour = now.getHours() + now.getMinutes() / 60
   const warmth = (1 + Math.cos((hour - 16) * Math.PI / 12)) / 2
@@ -42,11 +39,13 @@ function ThemeSymbol({ dark }: { dark: boolean }) {
 }
 
 export default function EchoMark() {
-  const [dark, setDark] = useState(() => root.classList.contains('dark'))
+  const [dark, setDark] = useState<boolean | null>(null)
   const [showSky, setShowSky] = useState(false)
   const override = useRef(false)
 
   useEffect(() => {
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     try {
       override.current = Boolean(localStorage.getItem('theme'))
     } catch {
@@ -69,6 +68,11 @@ export default function EchoMark() {
   }, [])
 
   useLayoutEffect(() => {
+    const root = document.documentElement
+    if (dark === null) {
+      setDark(root.classList.contains('dark'))
+      return
+    }
     root.classList.toggle('dark', dark)
     updateLight()
   }, [dark])
@@ -77,7 +81,7 @@ export default function EchoMark() {
     override.current = true
     transition(() => {
       setDark(!dark)
-      setShowSky(!reduced.matches)
+      setShowSky(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     })
     try {
       localStorage.setItem('theme', dark ? 'light' : 'dark')
@@ -85,6 +89,9 @@ export default function EchoMark() {
       // The switch still works with browser storage disabled.
     }
   }
+
+  // Reserve the button's space until the saved or system theme is known.
+  if (dark === null) return <span className="echo-mark" aria-hidden="true" />
 
   return (
     <>

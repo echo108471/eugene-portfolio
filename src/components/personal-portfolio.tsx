@@ -1,8 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/20/solid'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
-import { email, experience, resume } from '@/profile'
+import { email, experience, github, linkedin, resume } from '@/profile'
+import pages from '@/pages.json'
+import { pageAt, pathFor, updateHead, type Page } from '@/seo'
 import EchoMark from '@/notes/echo-mark'
 import { transition } from '@/notes/transition'
 import '@/notes/notes.css'
@@ -12,12 +14,11 @@ import { SumiDemo } from '@/notes/sumi-demo'
 import { Constellation } from '@/notes/night-sky'
 import { LinkMark, type Season } from '@/notes/link-art'
 
-const showInsights = import.meta.env.PROD && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+const showInsights = import.meta.env.VITE_VERCEL_ENV === 'production'
 
 const projects = [
   {
     slug: 'sumi',
-    name: 'Sumi',
     topic: 'Writing recipes',
     opening: 'Sumi is a place to write and refine a recipe, from the first draft to the version you know by heart.',
     Demo: SumiDemo,
@@ -26,7 +27,6 @@ const projects = [
   },
   {
     slug: 'evolution-atlas',
-    name: 'Evolution Atlas',
     topic: 'Mapping Git history',
     opening: 'I built Evolution Atlas to trace how a codebase changes over time. Here’s what six years of Git history look like for Zod, a TypeScript library.',
     Demo: AtlasDemo,
@@ -35,7 +35,6 @@ const projects = [
   },
   {
     slug: 'cattlelog',
-    name: 'Cattlelog',
     topic: 'Comparing courses',
     opening: 'I helped start Cattlelog at UC Davis. I built the grade distribution page so students could compare the same course across professors and quarters.',
     Demo: CattlelogDemo,
@@ -57,18 +56,18 @@ function Introduction() {
     <>
       <div className="letter">
         <p>
-          I’m a software engineer at <a href="#experience" aria-label="Sealing Technologies and work history">Sealing Technologies</a>.
-          I&nbsp;studied computer science at UC Davis, where I helped build <a href="#cattlelog">Cattlelog</a>.
+          I’m a software engineer at <a href="/experience" id="experience-link" aria-label="Sealing Technologies and work history">Sealing Technologies</a>.
+          I&nbsp;studied computer science at UC Davis, where I helped build <a href="/cattlelog" id="cattlelog-link">Cattlelog</a>.
         </p>
         <p>
-          I’m building <a href="#sumi">Sumi</a>. I like how much thought can go into something as simple as a recipe.
+          I’m building <a href="/sumi" id="sumi-link">Sumi</a>. I like how much thought can go into something as simple as a recipe.
         </p>
       </div>
       <nav id="projects" aria-labelledby="project-heading">
         <h2 id="project-heading">Projects</h2>
-        {projects.map(({ slug, name, topic }) => (
-          <a className="project-entry" href={'#' + slug} key={slug}>
-            <span>{name}</span>
+        {projects.map(({ slug, topic }) => (
+          <a className="project-entry" id={slug + '-entry'} href={pathFor(slug)} key={slug}>
+            <span>{pages[slug].name}</span>
             <span className="leader"><Constellation project={slug} /></span>
             <span className="entry-topic">{topic}</span>
             <ArrowRightIcon className="entry-arrow" aria-hidden="true" />
@@ -81,7 +80,7 @@ function Introduction() {
 
 function ProjectNote({ index }: { index: number }) {
   const [selection, setSelection] = useState<string>()
-  const { name, opening, Demo, note, url } = projects[index]
+  const { slug, opening, Demo, note, url } = projects[index]
   const next = projects[(index + 1) % projects.length]
   return (
     <>
@@ -89,9 +88,9 @@ function ProjectNote({ index }: { index: number }) {
       <Demo selection={selection} onSelectionChange={setSelection} />
       <p>{note}</p>
       <nav className="note-links" aria-label="Project links">
-        {url && <External href={url(selection)}>{'Visit ' + name}</External>}
-        <a href={'#' + next.slug} className="next-note" aria-label={'Next project, ' + next.name}>
-          {next.name}<ArrowRightIcon aria-hidden="true" />
+        {url && <External href={url(selection)}>{'Visit ' + pages[slug].name}</External>}
+        <a href={pathFor(next.slug)} className="next-note" aria-label={'Next project, ' + pages[next.slug].name}>
+          {pages[next.slug].name}<ArrowRightIcon aria-hidden="true" />
         </a>
       </nav>
     </>
@@ -115,74 +114,99 @@ function WorkHistory() {
   )
 }
 
-function currentPage() {
-  const slug = window.location.hash.slice(1)
-  return slug === 'experience' || projects.some(project => project.slug === slug) ? slug : 'home'
+// Bookmarks from the original hash-based site still open the same note.
+function currentPage(): Page {
+  if (location.pathname === '/' && location.hash) {
+    const slug = location.hash.slice(1)
+    const legacy = slug === 'home' ? 'home' : pageAt('/' + slug)
+    if (legacy) {
+      history.replaceState(history.state, '', pathFor(legacy) + location.search)
+      return legacy
+    }
+  }
+  return pageAt(location.pathname) ?? 'home'
 }
 
-export default function PersonalPortfolio() {
-  const [page, setPage] = useState(currentPage)
+function navigate(page: Page, select: (page: Page) => void) {
+  history.pushState(null, '', pathFor(page))
+  transition(() => select(page))
+}
+
+export default function PersonalPortfolio({ initialPage }: { initialPage: Page }) {
+  const [page, setPage] = useState(initialPage)
   const home = page === 'home'
   const index = projects.findIndex(project => project.slug === page)
-  const title = page === 'experience' ? 'Experience' : projects[index]?.name
   const heading = useRef<HTMLHeadingElement>(null)
   const previous = useRef(page)
-  const source = useRef<HTMLAnchorElement | null>(null)
+  const source = useRef('')
+
+  function followLink(event: MouseEvent<HTMLDivElement>) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const link = (event.target as Element).closest('a')
+    if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin) return
+    const next = pageAt(link.pathname)
+    if (!next) return
+    event.preventDefault()
+    if (home) source.current = link.id
+    navigate(next, setPage)
+  }
 
   useEffect(() => {
-    const navigate = () => transition(() => setPage(currentPage()))
+    if (location.hash) setPage(currentPage())
+    const restore = () => {
+      const next = currentPage()
+      transition(() => setPage(next))
+    }
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented && !home) {
         if (event.target instanceof HTMLInputElement && event.target.type === 'search' && event.target.value) return
-        window.location.hash = 'home'
+        navigate('home', setPage)
       }
     }
-    window.addEventListener('hashchange', navigate)
+    window.addEventListener('popstate', restore)
     window.addEventListener('keydown', onKey)
     return () => {
-      window.removeEventListener('hashchange', navigate)
+      window.removeEventListener('popstate', restore)
       window.removeEventListener('keydown', onKey)
     }
   }, [home])
 
   useLayoutEffect(() => {
-    document.title = home ? 'Eugene Cho — Software Engineer' : title + ' — Eugene Cho'
-    if (previous.current === page) return
+    if (previous.current === page) {
+      if (import.meta.env.DEV) updateHead(page)
+      return
+    }
+    updateHead(page)
     previous.current = page
     window.scrollTo(0, 0)
-    const target = home ? source.current : heading.current
+    const target = home && source.current ? document.getElementById(source.current) : heading.current
     target?.focus({ preventScroll: true })
-  }, [home, page, title])
+  }, [home, page])
 
   return (
-    <div className="notes-site" data-view={home ? 'index' : 'note'}>
+    <div className="notes-site" data-view={home ? 'index' : 'note'} onClick={followLink}>
       <header className="signature">
-        <h1>{home ? 'Eugene Cho' : <a href="#home">Eugene Cho</a>}</h1>
+        {home ? <h1 ref={heading} tabIndex={-1}>Eugene Cho</h1> : <a href="/">Eugene Cho</a>}
         <EchoMark />
       </header>
       <main>
-        <div
-          className="introduction"
-          hidden={!home}
-          onClick={event => { source.current = (event.target as Element).closest('a') }}
-        >
+        {home ? (
           <Introduction />
-        </div>
-        {!home && (
+        ) : (
           <article className="note" key={page} aria-labelledby="note-name">
-            <a className="return-link" href="#home"><ArrowLeftIcon aria-hidden="true" />Home</a>
-            <h2 id="note-name" ref={heading} tabIndex={-1}>
-              {title}
+            <a className="return-link" href="/"><ArrowLeftIcon aria-hidden="true" />Home</a>
+            <h1 id="note-name" ref={heading} tabIndex={-1}>
+              {pages[page].name}
               {index >= 0 && <Constellation project={projects[index].slug} />}
-            </h2>
+            </h1>
             {page === 'experience' ? <WorkHistory /> : <ProjectNote index={index} />}
           </article>
         )}
       </main>
       <footer id="contact">
         <External season="spring" href={'mailto:' + email}>Email</External>
-        <External season="summer" href="https://github.com/echo108471">GitHub</External>
-        <External season="fall" href="https://www.linkedin.com/in/eachoo/">LinkedIn</External>
+        <External season="summer" href={github}>GitHub</External>
+        <External season="fall" href={linkedin}>LinkedIn</External>
         <External season="winter" href={resume}>Résumé</External>
       </footer>
       {showInsights && <Analytics />}

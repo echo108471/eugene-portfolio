@@ -7,11 +7,10 @@ const seasons = {
       d="M8 6.7 C4.7 5.3 5 .1 8 1.7 C11 .1 11.3 5.3 8 6.7Z" />
   )),
   summer: (
-    <>
-      <circle cx="8" cy="8" r="3.3" />
-      <path stroke="currentColor" strokeWidth="1.35"
-        d="M8 1v1.6 M8 13.4V15 M1 8h1.6 M13.4 8H15 M3 3l1.2 1.2 M11.8 11.8 13 13 M3 13l1.2-1.2 M11.8 4.2 13 3" />
-    </>
+    <g transform="rotate(9 8 8)">
+      <path d="M7.6 8.7 Q7 4.5 3 2.7 Q0 1.6 2.2 7.7 Q2.8 9.1 4.6 9 Q.8 11.6 3.8 13.3 Q6.7 14.1 7.6 8.7Z
+        M8.4 8.7 Q9 4.5 13 2.7 Q16 1.6 13.8 7.7 Q13.2 9.1 11.4 9 Q15.2 11.6 12.2 13.3 Q9.3 14.1 8.4 8.7Z" />
+    </g>
   ),
   fall: (
     <g transform="rotate(24 8 8)">
@@ -20,12 +19,9 @@ const seasons = {
     </g>
   ),
   winter: (
-    <g fill="none" stroke="currentColor" strokeWidth="1.25">
-      {[0, 60, 120].map(angle => (
-        <path key={angle} transform={`rotate(${angle} 8 8)`}
-          d="M8 1v14 M6 2.6 8 4.4l2-1.8 M6 13.4l2-1.8 2 1.8" />
-      ))}
-    </g>
+    <path d="M8 .5 Q9 3 12 6 L10 5.7 Q11 7.5 13.2 9 L10.7 8.6 Q12 10.6 14.3 12
+      Q11.6 12.5 8.8 12 L8.9 15 H7.1 L7.2 12 Q4 12.7 1.7 12 Q4.3 10.5 5.4 8.5
+      L3 9 Q5.5 6.9 6 5.6 L4 6 Q7 3.5 8 .5Z" />
   ),
 }
 

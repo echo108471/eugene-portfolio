@@ -38,7 +38,7 @@
   opacity: .52;
 }
 .project-entry:is(:hover,:focus-visible) .constellation { opacity: 1; }
-.note h2 { display: flex; align-items: center; justify-content: space-between; }
+.note > h1 { display: flex; align-items: center; justify-content: space-between; }
 .note .constellation { width: 70px; }
 .sky-space {
   flex: 1;
